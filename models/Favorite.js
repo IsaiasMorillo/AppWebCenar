@@ -8,6 +8,6 @@ const favoriteSechema = new mongoose.Schema({
     }, { timestamps: true });
 
 // Un cliente no puede marcar dos veces el mismo comercio
-favoriteSechema.index({ user: 1, commerce: 1 }, { unique: true });
+favoriteSechema.index({ client: 1, commerce: 1 }, { unique: true });
 
 module.exports = mongoose.model('Favorite', favoriteSechema);
