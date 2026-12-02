@@ -16,6 +16,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node app.js",
+    "prod": "npm start",
     "dev": "cross-env NODE_ENV=development nodemon -e js,json,hbs app.js",
     "qa": "cross-env NODE_ENV=qa nodemon app.js",
     "test": "echo \"Error: no test specified\" && exit 1",

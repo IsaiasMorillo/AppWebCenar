@@ -42,3 +42,7 @@ test("rechaza un secreto de sesión corto", () => {
 test("el inicio no depende de herramientas de desarrollo ni fuerza development", () => {
   assert.equal(require("../package.json").scripts.start, "node app.js");
 });
+
+test("Railway puede iniciar con npm run prod", () => {
+  assert.equal(require("../package.json").scripts.prod, "npm start");
+});

@@ -83,6 +83,7 @@ EMAIL_PASS=tu_contraseña_de_aplicacion
 | `npm run dev` | Entorno `development` con nodemon (puerto 3000, base `appcenar_dev`) |
 | `npm run qa` | Entorno `qa` con nodemon (puerto 3001, base `appcenar_qa`) |
 | `npm start` | Inicia con node usando `NODE_ENV` (por defecto `development`) |
+| `npm run prod` | Alias de `npm start`; configura `NODE_ENV=production` en Railway |
 | `npm run seed` | Carga datos iniciales en `appcenar_dev` |
 | `npm run seed:qa` | Carga datos iniciales en `appcenar_qa` |
 
