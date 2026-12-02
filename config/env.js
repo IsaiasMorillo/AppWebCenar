@@ -4,7 +4,7 @@ const env = process.env.NODE_ENV || "development";
 dotenv.config({ path: `.env.${env}` });
 
 if (env === "production") {
-  for (const name of ["MONGO_URI", "SESSION_SECRET", "APP_URL"]) {
+  for (const name of ["MONGO_URL", "SESSION_SECRET", "APP_URL"]) {
     if (!process.env[name]?.trim()) {
       throw new Error(`Falta la variable de producción ${name}`);
     }
@@ -17,7 +17,7 @@ if (env === "production") {
 module.exports = {
   env,
   port: process.env.PORT || 3000,
-  mongoUri: process.env.MONGO_URI,
+  mongoUri: process.env.MONGO_URL,
   sessionSecret: process.env.SESSION_SECRET,
   appUrl: process.env.APP_URL,
 };

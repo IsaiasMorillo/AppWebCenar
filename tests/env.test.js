@@ -6,7 +6,7 @@ const path = require("node:path");
 const production = {
   ...process.env,
   NODE_ENV: "production",
-  MONGO_URI: "mongodb://database:27017/appcenar",
+  MONGO_URL: "mongodb://database:27017/appcenar",
   SESSION_SECRET: "a".repeat(64),
   APP_URL: "https://app.example.com",
 };
@@ -24,7 +24,7 @@ test("acepta las variables de producción", () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
-for (const name of ["MONGO_URI", "SESSION_SECRET", "APP_URL"]) {
+for (const name of ["MONGO_URL", "SESSION_SECRET", "APP_URL"]) {
   test(`rechaza ${name} vacía sin exponer secretos`, () => {
     const result = loadConfig({ [name]: "" });
     assert.notEqual(result.status, 0);

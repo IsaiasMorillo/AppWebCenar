@@ -44,7 +44,7 @@ Crea dos archivos en la raíz del proyecto. Cada entorno usa una **base de datos
 
 ```
 PORT=3000
-MONGO_URI=mongodb://127.0.0.1:27017/appcenar_dev
+MONGO_URL=mongodb://127.0.0.1:27017/appcenar_dev
 SESSION_SECRET=cambia_esto_dev
 APP_URL=http://localhost:3000
 EMAIL_HOST=smtp.gmail.com
@@ -57,7 +57,7 @@ EMAIL_PASS=tu_contraseña_de_aplicacion
 
 ```
 PORT=3001
-MONGO_URI=mongodb://127.0.0.1:27017/appcenar_qa
+MONGO_URL=mongodb://127.0.0.1:27017/appcenar_qa
 SESSION_SECRET=cambia_esto_qa
 APP_URL=http://localhost:3001
 EMAIL_HOST=smtp.gmail.com
@@ -69,7 +69,7 @@ EMAIL_PASS=tu_contraseña_de_aplicacion
 | Variable | Descripción |
 |---|---|
 | `PORT` | Puerto del servidor |
-| `MONGO_URI` | Cadena de conexión a MongoDB |
+| `MONGO_URL` | Cadena de conexión a MongoDB |
 | `SESSION_SECRET` | Secreto para firmar la cookie de sesión |
 | `APP_URL` | URL base usada en los enlaces de los correos (activación y reset) |
 | `EMAIL_*` | Credenciales SMTP. `EMAIL_PASS` es la contraseña de aplicación de Google, sin espacios |
@@ -118,7 +118,7 @@ No necesitas subir un `.env.production`: Railway inyecta las variables directame
 1. En el mismo proyecto y entorno, mantén el servicio **MongoDB** y abre
    **AppWebCenar → Variables → Raw Editor**. Copia `.env.production.example`
    y reemplaza todos los valores `REEMPLAZAR`.
-2. `MONGO_URI=${{MongoDB.MONGO_URL}}` referencia la conexión privada del servicio
+2. `MONGO_URL=${{MongoDB.MONGO_URL}}` referencia la conexión privada del servicio
    MongoDB. Si el servicio tiene otro nombre, cambia `MongoDB` por ese nombre exacto.
    No uses `localhost` ni la conexión pública para conectar estos dos servicios.
    Si la URL no contiene un nombre de base, MongoDB usa `test`; para elegir otro,
