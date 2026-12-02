@@ -77,7 +77,7 @@ app.use(notFound);
 app.use(errorHandler);
 
 connectDB().then(() => {
-  app.listen(port, "0.0.0.0", () => {
+  app.listen(port, () => {
     console.log(`Servidor en http://localhost:${port} (${env})`);
   });
 });

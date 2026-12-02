@@ -1,4 +1,4 @@
-const { env } = require("./config/env"); // carga .env según NODE_ENV
+require("./config/env"); // carga .env según NODE_ENV
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const connectDB = require("./config/database");
@@ -15,7 +15,7 @@ const ADMIN = {
   idCard: "00100000001",
   email: "admin@appcenar.com",
   username: "admin",
-  password: process.env.SEED_ADMIN_PASSWORD || (env !== "production" ? "Admin123*" : undefined),
+  password: "Admin123*",
 };
 
 const TYPES = [
@@ -47,9 +47,6 @@ const run = async () => {
   // Admin
   const adminExists = await User.findOne({ role: "admin", username: ADMIN.username });
   if (!adminExists) {
-    if (env === "production" && (!ADMIN.password || ADMIN.password.length < 12)) {
-      throw new Error("Define SEED_ADMIN_PASSWORD con al menos 12 caracteres");
-    }
     await User.create({
       role: "admin",
       firstName: ADMIN.firstName,
@@ -60,7 +57,7 @@ const run = async () => {
       password: await bcrypt.hash(ADMIN.password, 10),
       isActive: true,
     });
-    console.log(`Admin creado: ${ADMIN.username}`);
+    console.log(`Admin creado: ${ADMIN.username} / ${ADMIN.password}`);
   } else {
     console.log("Admin ya existía");
   }
