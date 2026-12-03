@@ -26,29 +26,30 @@ exports.getForCommerce = async (id, commerceId) => {
 };
 
 exports.assignDelivery = async (orderId, commerceId) => {
-  const order = await Order.findOne({ _id: orderId, commerce: commerceId, status: "pending" });
-  if (!order) throw new ServiceError("El pedido no existe o ya tiene un delivery asignado");
+  if (!mongoose.isValidObjectId(orderId)) throw new ServiceError("El pedido no existe");
+  return mongoose.connection.transaction(async (session) => {
+    const order = await Order.findOne({
+      _id: orderId, commerce: commerceId, status: "pending",
+    }).session(session);
+    if (!order) throw new ServiceError("El pedido no existe o ya tiene un delivery asignado");
 
-  // Reserva un delivery disponible en una sola operación
-  const delivery = await User.findOneAndUpdate(
-    { role: "delivery", isActive: true, deliveryStatus: "available" },
-    { deliveryStatus: "busy" },
-    { new: true }
-  );
-  if (!delivery) {
-    throw new ServiceError("No hay delivery disponible en este momento. Intenta más tarde.");
-  }
+    const delivery = await User.findOneAndUpdate(
+      { role: "delivery", isActive: true, deliveryStatus: "available" },
+      { deliveryStatus: "busy" },
+      { returnDocument: "after", session }
+    );
+    if (!delivery) {
+      throw new ServiceError("No hay delivery disponible en este momento. Intenta más tarde.");
+    }
 
-  // Solo pasa a "en proceso" si sigue pendiente
-  const updated = await Order.findOneAndUpdate(
-    { _id: orderId, status: "pending" },
-    { status: "in_progress", delivery: delivery._id }
-  );
-  if (!updated) {
-    await User.updateOne({ _id: delivery._id }, { deliveryStatus: "available" });
-    throw new ServiceError("El pedido ya tiene un delivery asignado");
-  }
-  return delivery;
+    const updated = await Order.findOneAndUpdate(
+      { _id: orderId, commerce: commerceId, status: "pending" },
+      { status: "in_progress", delivery: delivery._id },
+      { session }
+    );
+    if (!updated) throw new ServiceError("El pedido ya tiene un delivery asignado");
+    return delivery;
+  });
 };
 
 // Crea el pedido en estado pendiente a partir del carrito de la sesión
@@ -64,6 +65,10 @@ exports.createFromCart = async (clientId, cart, addressId) => {
   return Order.create({
     client: clientId,
     commerce: summary.commerce._id,
+    commerceSnapshot: {
+      commerceName: summary.commerce.commerceName,
+      logo: summary.commerce.logo,
+    },
     address: { name: address.name, description: address.description },
     items: summary.items.map((i) => ({
       product: i.productId,
@@ -119,12 +124,19 @@ exports.getForDelivery = async (id, deliveryId) => {
 exports.completeOrder = async (id, deliveryId) => {
   if (!mongoose.isValidObjectId(id)) throw new ServiceError("El pedido no existe");
 
-  const order = await Order.findOneAndUpdate(
-    { _id: id, delivery: deliveryId, status: "in_progress" },
-    { status: "completed" }
-  );
-  if (!order) throw new ServiceError("El pedido no existe o ya fue completado");
+  await mongoose.connection.transaction(async (session) => {
+    const order = await Order.findOneAndUpdate(
+      { _id: id, delivery: deliveryId, status: "in_progress" },
+      { status: "completed" },
+      { session }
+    );
+    if (!order) throw new ServiceError("El pedido no existe o ya fue completado");
 
-  // El delivery queda disponible para recibir otro pedido
-  await User.updateOne({ _id: deliveryId }, { deliveryStatus: "available" });
+    const result = await User.updateOne(
+      { _id: deliveryId, role: "delivery" },
+      { deliveryStatus: "available" },
+      { session }
+    );
+    if (!result.matchedCount) throw new ServiceError("El delivery ya no existe");
+  });
 };

@@ -1,6 +1,7 @@
 <div class="text-center" style="max-width: 500px; margin: 2rem auto;">
   <h4 class="mb-4">¿Está seguro que desea eliminar este tipo de comercio y todos los comercios asociado a este tipo?</h4>
   <p class="text-muted">Tipo: <strong>{{type.name}}</strong></p>
+  <p>Se conservará el historial de pedidos. No se puede eliminar si hay pedidos pendientes o en proceso.</p>
   <div class="d-flex justify-content-center gap-3 mt-4">
     <a href="/admin/commerce-types" class="btn btn-secondary">Cancelar</a>
     <form action="/admin/commerce-types/{{type._id}}/delete" method="POST">

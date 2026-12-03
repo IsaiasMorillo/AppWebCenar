@@ -9,6 +9,7 @@ const money = (n) =>
 
 module.exports = (order) => ({
   ...order,
+  commerce: order.commerce || order.commerceSnapshot || { commerceName: "Comercio eliminado" },
   statusLabel: STATUS[order.status].label,
   statusClass: STATUS[order.status].cls,
   isPending: order.status === "pending",

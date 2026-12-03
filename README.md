@@ -25,7 +25,7 @@ Aplicación web para el control de pedidos de delivery a comercios, construida c
 ## Requisitos previos
 
 - Node.js 18 o superior
-- MongoDB corriendo en local (`mongodb://127.0.0.1:27017`) o una cadena de MongoDB Atlas
+- MongoDB en un **replica set** (puede ser de un solo nodo en desarrollo) o MongoDB Atlas. Las transacciones de pedidos y borrados no funcionan en una instancia standalone.
 - Una cuenta de Gmail con **contraseña de aplicación** (requiere verificación en dos pasos) para enviar correos
 
 ## Instalación
@@ -44,7 +44,7 @@ Crea dos archivos en la raíz del proyecto. Cada entorno usa una **base de datos
 
 ```
 PORT=3000
-MONGO_URI=mongodb://127.0.0.1:27017/appcenar_dev
+MONGO_URI=mongodb://127.0.0.1:27017/appcenar_dev?replicaSet=rs0
 SESSION_SECRET=cambia_esto_dev
 APP_URL=http://localhost:3000
 EMAIL_HOST=smtp.gmail.com
@@ -55,9 +55,11 @@ EMAIL_PASS=tu_contraseña_de_aplicacion
 
 `.env.qa`
 
+Puedes copiar `.env.qa.example` a `.env.qa`, generar un secreto propio para QA y completar las credenciales SMTP. El nombre `rs0` debe coincidir con el replica set configurado; con Atlas usa su cadena de conexión y conserva bases diferentes para cada entorno.
+
 ```
 PORT=3001
-MONGO_URI=mongodb://127.0.0.1:27017/appcenar_qa
+MONGO_URI=mongodb://127.0.0.1:27017/appcenar_qa?replicaSet=rs0
 SESSION_SECRET=cambia_esto_qa
 APP_URL=http://localhost:3001
 EMAIL_HOST=smtp.gmail.com
@@ -85,6 +87,8 @@ EMAIL_PASS=tu_contraseña_de_aplicacion
 | `npm start` | Entorno `development` con node |
 | `npm run seed` | Carga datos iniciales en `appcenar_dev` |
 | `npm run seed:qa` | Carga datos iniciales en `appcenar_qa` |
+| `npm test` | Pruebas unitarias sin conexión a MongoDB; omite la integración salvo que se habilite |
+| `npm run test:integration` | Pruebas con un replica set temporal aislado; requiere `mongod` en PATH |
 
 ## Datos iniciales (seed)
 
@@ -151,8 +155,8 @@ appcenar/
 - **Carrito en sesión**: solo guarda IDs de productos. Los precios se recalculan en el servidor al mostrar el resumen y al crear el pedido.
 - **ITBIS**: se calcula con `subtotal * (itbis / 100) + subtotal` y el porcentaje usado se guarda en cada pedido.
 - **Pedidos históricos**: guardan una copia del nombre, precio e imagen de cada producto y de la dirección de entrega, por lo que editar o eliminar esos datos no altera el historial.
-- **Asignación de delivery**: el delivery se reserva con una operación atómica (`disponible` → `ocupado`), evitando que dos comercios reciban el mismo.
-- **Eliminar un tipo de comercio**: borra en cascada los comercios asociados, sus categorías, productos, favoritos y pedidos.
+- **Asignación y entrega**: pedido y disponibilidad del delivery se actualizan en una misma transacción; un fallo revierte ambas operaciones.
+- **Eliminar un tipo de comercio**: bloquea el borrado si tiene pedidos pendientes o en proceso. Elimina los comercios asociados, categorías, productos y favoritos, pero conserva los pedidos completados, sus imágenes y una copia del nombre y logo del comercio (también para pedidos antiguos).
 - **Eliminar una categoría**: se bloquea si tiene productos asociados (el documento no define este caso).
 - **Horario del comercio**: se muestra, pero no bloquea la creación de pedidos (el documento no lo exige).
 

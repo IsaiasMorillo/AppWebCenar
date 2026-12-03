@@ -5,6 +5,8 @@ const Product = require("../models/Product");
 const Favorite = require("../models/Favorite");
 const Order = require("../models/Order");
 const removeFile = require("../utils/removeFile");
+const mongoose = require("mongoose");
+const ServiceError = require("../utils/ServiceError");
 
 exports.listWithCount = async () => {
   const types = await CommerceType.find().sort({ name: 1 }).lean();
@@ -36,38 +38,43 @@ exports.update = async (id, { name, description }, file) => {
   return type;
 };
 
-// Elimina el tipo y todo lo asociado. Devuelve false si no existe
+// Conserva el historial y no interrumpe pedidos que todavía deben entregarse.
 exports.remove = async (id) => {
-  const type = await CommerceType.findById(id);
-  if (!type) return false;
+  const removed = await mongoose.connection.transaction(async (session) => {
+    const type = await CommerceType.findById(id).session(session);
+    if (!type) return null;
 
-  const commerces = await User.find({ role: "commerce", commerceType: id }).select("logo");
-  const commerceIds = commerces.map((c) => c._id);
+    const commerces = await User.find({ role: "commerce", commerceType: id })
+      .select("commerceName logo").session(session);
+    const filter = { commerce: { $in: commerces.map((c) => c._id) } };
+    if (await Order.exists({ ...filter, status: { $in: ["pending", "in_progress"] } }).session(session)) {
+      throw new ServiceError("No se puede eliminar el tipo: hay pedidos pendientes o en proceso.");
+    }
 
-  const products = await Product.find({ commerce: { $in: commerceIds } }).select("image");
+    // También respalda pedidos anteriores que todavía no tenían una copia del comercio.
+    for (const commerce of commerces) {
+      await Order.updateMany(
+        { commerce: commerce._id },
+        { $set: { commerceSnapshot: { commerceName: commerce.commerceName, logo: commerce.logo } } },
+        { session }
+      );
+    }
+    const products = await Product.find(filter).select("image").session(session);
+    await Favorite.deleteMany(filter, { session });
+    await Product.deleteMany(filter, { session });
+    await Category.deleteMany(filter, { session });
+    await User.deleteMany({ _id: filter.commerce }, { session });
+    await type.deleteOne({ session });
+    return { type, commerces, products };
+  });
+  if (!removed) return false;
 
-  // Libera a los delivery que tenían un pedido en proceso de estos comercios
-  const inProgress = await Order.find({
-    commerce: { $in: commerceIds },
-    status: "in_progress",
-    delivery: { $ne: null },
-  }).select("delivery");
-  await User.updateMany(
-    { _id: { $in: inProgress.map((o) => o.delivery) } },
-    { deliveryStatus: "available" }
-  );
-
-  await Promise.all([
-    Order.deleteMany({ commerce: { $in: commerceIds } }),
-    Favorite.deleteMany({ commerce: { $in: commerceIds } }),
-    Product.deleteMany({ commerce: { $in: commerceIds } }),
-    Category.deleteMany({ commerce: { $in: commerceIds } }),
-    User.deleteMany({ _id: { $in: commerceIds } }),
-  ]);
-  await type.deleteOne();
-
-  commerces.forEach((c) => removeFile(c.logo));
-  products.forEach((p) => removeFile(p.image));
-  removeFile(type.icon);
+  for (const commerce of removed.commerces) {
+    if (!(await Order.exists({ "commerceSnapshot.logo": commerce.logo }))) removeFile(commerce.logo);
+  }
+  for (const product of removed.products) {
+    if (!(await Order.exists({ "items.image": product.image }))) removeFile(product.image);
+  }
+  removeFile(removed.type.icon);
   return true;
 };
