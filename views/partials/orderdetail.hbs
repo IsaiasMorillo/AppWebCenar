@@ -1,14 +1,14 @@
-<div class="text-center mb-3">
-  <h3>{{order.commerce.commerceName}}</h3>
+<div class="order-detail-header">
+  <h1>{{order.commerce.commerceName}}</h1>
   <span class="badge bg-{{order.statusClass}}">{{order.statusLabel}}</span>
-  <div class="text-muted">{{order.dateLabel}}</div>
+  <p>{{order.dateLabel}}</p>
 </div>
 
 <h5>El pedido</h5>
 <ul class="list-group mb-3">
   {{#each order.items}}
   <li class="list-group-item d-flex align-items-center gap-3">
-    <img src="{{this.image}}" alt="producto" width="56" height="56" class="rounded object-fit-cover">
+    <img src="{{this.image}}" alt="{{this.name}}" width="56" height="56" class="rounded object-fit-cover">
     <span class="flex-grow-1">{{this.name}}</span>
     <strong>RD$ {{this.priceLabel}}</strong>
   </li>

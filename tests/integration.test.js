@@ -178,4 +178,73 @@ test("pedidos e historial con MongoDB real", {
       assert.equal(view.items[0].image, product.image);
     }
   });
+
+  await t.test("arranque real en producción, healthcheck, assets y sesión HTTPS", async (t) => {
+    const bcrypt = require("bcryptjs");
+    await User.updateOne({ _id: client._id }, { password: await bcrypt.hash("SmokeTest123*", 10) });
+    const listener = net.createServer();
+    listener.listen(0, "127.0.0.1");
+    await once(listener, "listening");
+    const appPort = listener.address().port;
+    await new Promise((resolve) => listener.close(resolve));
+    const app = spawn(process.execPath, ["app.js"], {
+      cwd: process.env.SMOKE_APP_DIR || path.join(__dirname, ".."),
+      env: {
+        ...process.env, NODE_ENV: "production", PORT: String(appPort),
+        MONGO_URI: `mongodb://127.0.0.1:${port}/appcenar_test?replicaSet=appcenar-test`,
+        SESSION_SECRET: require("node:crypto").randomBytes(32).toString("hex"),
+        APP_URL: "https://example.test", EMAIL_HOST: "127.0.0.1",
+        EMAIL_PORT: "587", EMAIL_USER: "", EMAIL_PASS: "",
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    t.after(async () => {
+      if (app.exitCode === null) {
+        const exited = once(app, "exit");
+        app.kill();
+        await exited;
+      }
+    });
+    await new Promise((resolve, reject) => {
+      let log = "";
+      app.on("error", reject);
+      app.stderr.on("data", (chunk) => { log += chunk; });
+      app.stdout.on("data", (chunk) => {
+        log += chunk;
+        if (log.includes("Servidor en http://")) resolve();
+      });
+      app.on("exit", () => reject(new Error(`No arrancó producción: ${log}`)));
+    });
+    const base = `http://127.0.0.1:${appPort}`;
+    const health = await fetch(`${base}/healthz`);
+    assert.equal(health.status, 200);
+    assert.deepEqual(await health.json(), { status: "ok" });
+    assert.equal(health.headers.get("set-cookie"), null);
+    const login = await fetch(`${base}/login`);
+    assert.equal(login.status, 200);
+    assert.match(await login.text(), /Qué bueno verte/);
+    for (const asset of ["/css/styles.css", "/js/app.js", "/img/icons.svg", "/img/editorial/burger.jpg"]) {
+      assert.equal((await fetch(base + asset)).status, 200, asset);
+    }
+    const guest = await fetch(`${base}/client`, { redirect: "manual" });
+    assert.equal(guest.status, 302);
+    assert.equal(guest.headers.get("location"), "/login");
+    const authenticated = await fetch(`${base}/login`, {
+      method: "POST", redirect: "manual",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Forwarded-Proto": "https" },
+      body: new URLSearchParams({ identifier: client.email, password: "SmokeTest123*" }),
+    });
+    assert.equal(authenticated.status, 302);
+    assert.equal(authenticated.headers.get("location"), "/client");
+    const cookie = authenticated.headers.get("set-cookie");
+    assert.match(cookie, /HttpOnly/);
+    assert.match(cookie, /Secure/);
+    assert.match(cookie, /SameSite=Lax/);
+    const home = await fetch(`${base}/client`, {
+      redirect: "manual",
+      headers: { Cookie: cookie.split(";")[0], "X-Forwarded-Proto": "https" },
+    });
+    assert.equal(home.status, 200);
+    assert.match(await home.text(), /¿Qué se te antoja hoy/);
+  });
 });

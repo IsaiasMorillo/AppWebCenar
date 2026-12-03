@@ -1,38 +1,15 @@
-<h2 class="mb-4">Dashboard</h2>
-
-<div class="row g-3">
-  <div class="col-md-6">
-    <div class="card"><div class="card-body">
-      <h6 class="text-muted">Pedidos</h6>
-      <p class="mb-1">Total desde el inicio: <strong>{{stats.totalOrders}}</strong></p>
-      <p class="mb-0">Pedidos de hoy: <strong>{{stats.todayOrders}}</strong></p>
-    </div></div>
-  </div>
-  <div class="col-md-6">
-    <div class="card"><div class="card-body">
-      <h6 class="text-muted">Productos creados</h6>
-      <p class="display-6 mb-0">{{stats.totalProducts}}</p>
-    </div></div>
-  </div>
-  <div class="col-md-4">
-    <div class="card"><div class="card-body">
-      <h6 class="text-muted">Comercios</h6>
-      <p class="mb-1">Activos: <strong>{{stats.commercesActive}}</strong></p>
-      <p class="mb-0">Inactivos: <strong>{{stats.commercesInactive}}</strong></p>
-    </div></div>
-  </div>
-  <div class="col-md-4">
-    <div class="card"><div class="card-body">
-      <h6 class="text-muted">Clientes</h6>
-      <p class="mb-1">Activos: <strong>{{stats.clientsActive}}</strong></p>
-      <p class="mb-0">Inactivos: <strong>{{stats.clientsInactive}}</strong></p>
-    </div></div>
-  </div>
-  <div class="col-md-4">
-    <div class="card"><div class="card-body">
-      <h6 class="text-muted">Delivery</h6>
-      <p class="mb-1">Activos: <strong>{{stats.deliveriesActive}}</strong></p>
-      <p class="mb-0">Inactivos: <strong>{{stats.deliveriesInactive}}</strong></p>
-    </div></div>
-  </div>
+<div class="page-heading"><div><h1>Todo en perspectiva.</h1><p>La actividad de AppCenar, en un solo lugar.</p></div></div>
+<section class="dashboard-intro" aria-label="Panel de administración">
+  <div><h2>Cada pedido cuenta.</h2><p>Revisa la actividad, gestiona tus comercios y mantén todo en movimiento.</p></div>{{> icon name="store"}}
+</section>
+<div class="metric-grid">
+  <div class="metric-card"><div class="metric-top"><span>Pedidos totales</span>{{> icon name="bag"}}</div><strong class="metric-value">{{stats.totalOrders}}</strong><small>Desde el inicio</small></div>
+  <div class="metric-card"><div class="metric-top"><span>Pedidos de hoy</span>{{> icon name="clock"}}</div><strong class="metric-value">{{stats.todayOrders}}</strong><small>Actividad del día</small></div>
+  <div class="metric-card"><div class="metric-top"><span>Productos</span>{{> icon name="cutlery"}}</div><strong class="metric-value">{{stats.totalProducts}}</strong><small>En los catálogos</small></div>
+</div>
+<div class="section-heading"><div><h2>Las personas detrás de cada pedido</h2><p>Disponibilidad de las cuentas en la plataforma.</p></div></div>
+<div class="people-metrics">
+  <section class="people-card"><h3>{{> icon name="store"}} Comercios</h3><div class="people-counts"><div><strong>{{stats.commercesActive}}</strong><span>Activos</span></div><div><strong>{{stats.commercesInactive}}</strong><span>Inactivos</span></div></div><a href="/admin/commerces">Gestionar comercios</a></section>
+  <section class="people-card"><h3>{{> icon name="users"}} Clientes</h3><div class="people-counts"><div><strong>{{stats.clientsActive}}</strong><span>Activos</span></div><div><strong>{{stats.clientsInactive}}</strong><span>Inactivos</span></div></div><a href="/admin/clients">Gestionar clientes</a></section>
+  <section class="people-card"><h3>{{> icon name="bike"}} Deliveries</h3><div class="people-counts"><div><strong>{{stats.deliveriesActive}}</strong><span>Activos</span></div><div><strong>{{stats.deliveriesInactive}}</strong><span>Inactivos</span></div></div><a href="/admin/deliveries">Gestionar deliveries</a></section>
 </div>

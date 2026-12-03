@@ -1,17 +1,14 @@
 {{#each orders}}
-<a href="{{../base}}/{{this._id}}" class="text-decoration-none text-reset">
-  <div class="card mb-2">
-    <div class="card-body d-flex align-items-center gap-3">
-      <img src="{{this.commerce.logo}}" alt="logo" width="56" height="56" class="rounded object-fit-cover">
-      <div>
-        <span class="badge bg-{{this.statusClass}}">{{this.statusLabel}}</span>
-        <small class="text-muted ms-1">{{this.dateLabel}}</small>
-        <div class="fw-semibold">{{this.commerce.commerceName}}</div>
-        <small class="text-muted">RD$ {{this.totalLabel}} · {{this.itemsCount}} producto(s)</small>
-      </div>
+  <a href="{{../base}}/{{this._id}}" class="order-card">
+    <img src="{{this.commerce.logo}}" alt="" width="60" height="60" loading="lazy">
+    <div class="order-card-content">
+      <span class="badge bg-{{this.statusClass}}">{{this.statusLabel}}</span>
+      <h3>{{this.commerce.commerceName}}</h3>
+      <time>{{this.dateLabel}}</time><small> / {{this.itemsCount}} producto(s)</small>
     </div>
-  </div>
-</a>
+    <span class="order-amount">RD$ {{this.totalLabel}}</span>
+    {{> icon name="arrow"}}
+  </a>
 {{else}}
-<p class="text-muted">No hay pedidos.</p>
+  <div class="empty-state"><span class="empty-icon">{{> icon name="bag"}}</span><h3>Todavía no hay pedidos</h3><p>{{#if isClient}}Cuando hagas tu primer pedido, podrás seguirlo desde aquí.{{else}}Los pedidos aparecerán aquí en cuanto estén disponibles.{{/if}}</p>{{#if isClient}}<a href="/client" class="btn btn-primary">Explorar comercios</a>{{/if}}</div>
 {{/each}}

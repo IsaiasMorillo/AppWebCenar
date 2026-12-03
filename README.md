@@ -24,7 +24,7 @@ Aplicación web para el control de pedidos de delivery a comercios, construida c
 
 ## Requisitos previos
 
-- Node.js 18 o superior
+- Node.js 24 LTS (la misma versión usada en Railway y en las pruebas)
 - MongoDB en un **replica set** (puede ser de un solo nodo en desarrollo) o MongoDB Atlas. Las transacciones de pedidos y borrados no funcionan en una instancia standalone.
 - Una cuenta de Gmail con **contraseña de aplicación** (requiere verificación en dos pasos) para enviar correos
 
@@ -84,11 +84,29 @@ EMAIL_PASS=tu_contraseña_de_aplicacion
 |---|---|
 | `npm run dev` | Entorno `development` con nodemon (puerto 3000, base `appcenar_dev`) |
 | `npm run qa` | Entorno `qa` con nodemon (puerto 3001, base `appcenar_qa`) |
-| `npm start` | Entorno `development` con node |
+| `npm start` | Inicia con Node respetando `NODE_ENV` (development si no está definido) |
 | `npm run seed` | Carga datos iniciales en `appcenar_dev` |
 | `npm run seed:qa` | Carga datos iniciales en `appcenar_qa` |
 | `npm test` | Pruebas unitarias sin conexión a MongoDB; omite la integración salvo que se habilite |
-| `npm run test:integration` | Pruebas con un replica set temporal aislado; requiere `mongod` en PATH |
+| `npm run test:integration` | Pruebas con un replica set temporal aislado y arranque real de producción; requiere `mongod` en PATH |
+
+## Deploy en Railway
+
+El repositorio incluye `railway.json`: arranque con `npm start`, healthcheck `/healthz` y reinicio si falla. `package.json` fija Node 24 LTS. No se ejecuta el seed automáticamente.
+
+Antes de desplegar, configura en el servicio:
+
+- `NODE_ENV=production`.
+- `MONGO_URI`: cadena de Atlas que indique la base de producción; configura usuario y acceso de red en Atlas.
+- `SESSION_SECRET`: secreto largo y aleatorio, estable entre despliegues y diferente al de QA.
+- `APP_URL`: dominio público completo con `https://`.
+- `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`: SMTP (requiere Railway Pro o superior). Usa contraseña de aplicación para Gmail. El puerto 465 utiliza TLS directo; 587 utiliza STARTTLS.
+
+Adjunta un volumen en **`/app/public/uploads`** para conservar las fotos entre despliegues. No montes el volumen sobre todo `/app/public`: ocultaría los estilos, iconos y fotografías incluidos en el repositorio. Usa una sola instancia con almacenamiento local y respalda tanto el volumen como la base.
+
+Producción rechaza variables esenciales ausentes, `APP_URL` sin HTTPS y MongoDB standalone. Las cookies de sesión son seguras detrás del proxy HTTPS de Railway; no se enviarán navegando por HTTP.
+
+Railway no publica una nueva versión hasta que el healthcheck responda 200. Con un volumen puede haber una breve interrupción durante el despliegue. Si falla, revisa los logs: las pruebas locales no verifican tus credenciales SMTP, las reglas de red de Atlas ni la configuración del volumen.
 
 ## Datos iniciales (seed)
 
@@ -149,6 +167,16 @@ appcenar/
 ```
 
 ## Decisiones de diseño
+
+### Interfaz
+
+- Identidad visual berenjena y mandarina, con Bricolage Grotesque para títulos y DM Sans para lectura.
+- Navegación por rol, menú móvil, búsqueda local de categorías, contraseñas visibles bajo demanda y vista previa de imágenes.
+- Bootstrap conserva la estructura responsive; estilos e interacciones están en `public/css/styles.css` y `public/js/app.js`, sin dependencias nuevas.
+- Fotografías decorativas de Unsplash, guardadas localmente: [hamburguesa](https://images.unsplash.com/photo-1568901346375-23c9450c58cd) y [bowl](https://images.unsplash.com/photo-1546069901-ba9599a7e63c). No representan productos ni comercios disponibles.
+- Las pruebas de `tests/frontend.test.js` verifican renderizado, navegación por rol, formularios, catálogo e interacciones de búsqueda.
+
+### Lógica de negocio
 
 - **Controller vs service**: los controllers solo manejan HTTP; los services contienen la lógica y no conocen `req` ni `res`.
 - **Control de acceso**: `isAuth` valida la sesión y consulta la base de datos en cada solicitud; si un administrador inactiva a un usuario, este pierde el acceso de inmediato.

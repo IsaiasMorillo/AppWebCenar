@@ -1,14 +1,16 @@
-<div class="row">
+<div class="page-heading"><div><h1>Ya casi está.</h1><p>Elige dónde recibir tu pedido y revisa el total.</p></div></div>
+<div class="checkout-steps" aria-label="Pasos del pedido"><span>{{> icon name="check"}} Productos</span>{{> icon name="arrow"}}<span class="current-step" aria-current="step">{{> icon name="pin"}} Dirección y confirmación</span></div>
+<div class="row g-4">
   <div class="col-md-8">
-    <h4 class="mb-3">Elige la dirección de entrega</h4>
+    <h2 class="h4 mb-3">¿A dónde lo llevamos?</h2>
 
     {{#if addresses.length}}
     <form action="/client/checkout" method="POST">
       <ul class="list-group mb-3">
         {{#each addresses}}
         <li class="list-group-item">
-          <label class="d-flex align-items-center gap-2 w-100">
-            <input type="radio" name="addressId" value="{{this._id}}" class="form-check-input mt-0">
+          <label class="d-flex align-items-center gap-3 w-100 address-option">
+            <input type="radio" name="addressId" value="{{this._id}}" class="form-check-input mt-0" required>
             <span><strong>{{this.name}}</strong> · {{this.description}}</span>
           </label>
         </li>
@@ -16,7 +18,7 @@
       </ul>
       <div class="d-flex justify-content-between">
         <a href="/client/commerces/{{summary.commerce._id}}" class="btn btn-secondary">Volver</a>
-        <button type="submit" id="orderBtn" class="btn btn-danger" disabled>Pedir</button>
+         <button type="submit" id="orderBtn" class="btn btn-primary" disabled>Confirmar pedido {{> icon name="check"}}</button>
       </div>
     </form>
     {{else}}
@@ -29,7 +31,7 @@
   </div>
 
   <div class="col-md-4 mt-4 mt-md-0">
-    <div class="card">
+    <div class="card summary-card">
       <div class="card-body">
         <div class="d-flex align-items-center gap-2 mb-3">
           <img src="{{summary.commerce.logo}}" alt="logo" width="40" height="40" class="rounded object-fit-cover">
@@ -37,8 +39,7 @@
         </div>
         <div class="d-flex justify-content-between"><span>Subtotal</span><span>RD$ {{summary.subtotalLabel}}</span></div>
         <div class="d-flex justify-content-between"><span>ITBIS ({{summary.itbis}}%)</span><span>RD$ {{summary.itbisAmountLabel}}</span></div>
-        <hr>
-        <div class="d-flex justify-content-between"><strong>Total</strong><strong>RD$ {{summary.totalLabel}}</strong></div>
+        <div class="d-flex justify-content-between summary-total"><strong>Total</strong><strong>RD$ {{summary.totalLabel}}</strong></div>
       </div>
     </div>
   </div>

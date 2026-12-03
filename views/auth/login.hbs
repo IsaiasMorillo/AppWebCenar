@@ -1,23 +1,25 @@
-<div class="row justify-content-center">
-  <div class="col-md-5">
-    <h2 class="mb-3 text-center">AppCenar</h2>
-    <form action="/login" method="POST">
-      <div class="mb-3">
-        <label class="form-label">Correo o nombre de usuario</label>
-        <input type="text" name="identifier" class="form-control" required>
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Contraseña</label>
-        <input type="password" name="password" class="form-control" required>
-      </div>
-      <button type="submit" class="btn btn-primary w-100">Iniciar sesión</button>
-    </form>
-
-    <hr>
-    <div class="d-grid gap-2">
-      <a href="/register" class="btn btn-outline-secondary">Registrarme como cliente o delivery</a>
-      <a href="/register-commerce" class="btn btn-outline-secondary">Registrar mi comercio</a>
-      <a href="/forgot-password" class="btn btn-link">Restablecer contraseña</a>
-    </div>
+<div class="login-heading">
+  <span class="welcome-icon">{{> icon name="cutlery"}}</span>
+  <h2>Qué bueno verte.</h2>
+  <p class="text-muted">Inicia sesión y encuentra lo que se te antoja.</p>
+</div>
+<form action="/login" method="POST" class="login-form">
+  <div class="mb-4">
+    <label for="identifier" class="form-label">Correo o nombre de usuario</label>
+    <input id="identifier" type="text" name="identifier" class="form-control" placeholder="Tu correo o usuario" autocomplete="username" required>
   </div>
+  <div class="mb-4">
+    <div class="field-label-row">
+      <label for="password" class="form-label">Contraseña</label>
+      <a href="/forgot-password" class="small-link">¿La olvidaste?</a>
+    </div>
+    <input id="password" type="password" name="password" class="form-control" placeholder="Tu contraseña" autocomplete="current-password" required>
+  </div>
+  <button type="submit" class="btn btn-primary w-100 btn-lg">Iniciar sesión {{> icon name="arrow"}}</button>
+</form>
+<div class="login-divider"><span>¿Todavía no tienes cuenta?</span></div>
+<a href="/register" class="btn btn-outline-secondary w-100">Registrarme como cliente o delivery</a>
+<div class="merchant-invite">
+  <span class="merchant-icon">{{> icon name="store"}}</span>
+  <div><strong>¿Tienes un comercio?</strong><p>Acércate a tus próximos clientes.</p><a href="/register-commerce">Registrar mi comercio</a></div>
 </div>

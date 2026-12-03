@@ -13,9 +13,12 @@
   "license": "ISC",
   "author": "Eliezer Font",
   "type": "commonjs",
-  "main": "index.js",
+  "main": "app.js",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
-    "start": "cross-env NODE_ENV=development node app.js",
+    "start": "node app.js",
     "dev": "cross-env NODE_ENV=development nodemon -e js,json,hbs app.js",
     "qa": "cross-env NODE_ENV=qa nodemon app.js",
     "test": "node --test",

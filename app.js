@@ -5,6 +5,7 @@ const hbs = require("hbs");
 const session = require("express-session");
 const { MongoStore } = require("connect-mongo");
 const flash = require("connect-flash");
+const mongoose = require("mongoose");
 const connectDB = require("./config/database");
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
@@ -23,6 +24,12 @@ require("./models/Favorite");
 require("./models/Order");
 
 const app = express();
+if (env === "production") app.set("trust proxy", 1);
+
+app.get("/healthz", (req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({ status: ready ? "ok" : "unavailable" });
+});
 
 // Motor de plantillas (Handlebars). Busca views/layout.hbs automáticamente.
 app.set("view engine", "hbs");
@@ -43,7 +50,7 @@ app.use(
     resave: false,
     saveUninitialized: false,
     store: MongoStore.create({ mongoUrl: mongoUri }),
-    cookie: { maxAge: 1000 * 60 * 60 * 2 }, // 2 horas
+    cookie: { maxAge: 1000 * 60 * 60 * 2, httpOnly: true, sameSite: "lax", secure: env === "production" },
   })
 );
 
@@ -61,7 +68,6 @@ app.use((req, res, next) => {
   next();
 });
 
-console.log(typeof authRoutes);
 app.use("/", authRoutes);
 app.use("/admin", adminRoutes);
 app.use("/commerce", commerceRoutes);
@@ -77,7 +83,7 @@ app.use(notFound);
 app.use(errorHandler);
 
 connectDB().then(() => {
-  app.listen(port, () => {
+  app.listen(port, "0.0.0.0", () => {
     console.log(`Servidor en http://localhost:${port} (${env})`);
   });
 });

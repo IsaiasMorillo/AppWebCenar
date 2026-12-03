@@ -1,17 +1,42 @@
-<h2 class="mb-3">Hola. ¿Qué vas a pedir hoy?</h2>
-<div class="row g-3">
-  {{#each types}}
-  <div class="col-6 col-md-4 col-lg-2">
-    <a href="/client/types/{{this._id}}" class="text-decoration-none text-reset">
-      <div class="card h-100 text-center">
-        <div class="card-body">
-          <img src="{{this.icon}}" alt="{{this.name}}" width="64" height="64" class="object-fit-contain mb-2">
-          <div class="fw-semibold">{{this.name}}</div>
-        </div>
-      </div>
-    </a>
+<div class="page-heading">
+  <div><h1>¿Qué se te antoja hoy?</h1><p>Descubre tus comercios favoritos y algo nuevo para tu día.</p></div>
+  <a href="/client/orders" class="btn btn-outline-secondary">{{> icon name="bag"}} Mis pedidos</a>
+</div>
+<section class="discovery-hero" aria-labelledby="discovery-title">
+  <div class="discovery-copy">
+    <span class="hero-note">{{> icon name="cutlery"}} Un buen plan empieza aquí</span>
+    <h2 id="discovery-title">Tú pones el antojo.<br>Nosotros, el camino.</h2>
+    <p>Comida, compras y eso que te hace falta.<br>Elige una categoría y encuentra tu próximo pedido.</p>
+    <a href="#categories" class="btn btn-primary">Explorar categorías {{> icon name="grid"}}</a>
   </div>
-  {{else}}
-  <p class="text-muted">Aún no hay tipos de comercio.</p>
-  {{/each}}
+  <div class="discovery-image">
+    <img src="/img/editorial/burger.jpg" alt="Una hamburguesa recién preparada con queso y vegetales" width="1100" height="825" fetchpriority="high">
+    <span class="food-sticker">{{> icon name="heart"}} Para ese antojo.</span>
+  </div>
+</section>
+<section id="categories" class="category-section" aria-labelledby="category-title">
+  <div class="section-heading">
+    <div><h2 id="category-title">Un poco de todo. A tu gusto.</h2><p>¿Por dónde empezamos?</p></div>
+    <div class="search-field">
+      {{> icon name="search"}}
+      <label class="visually-hidden" for="category-search">Buscar una categoría</label>
+      <input id="category-search" type="search" placeholder="Buscar una categoría" data-category-search>
+    </div>
+  </div>
+  <div class="category-grid">
+    {{#each types}}
+      <a href="/client/types/{{this._id}}" class="category-tile" data-category="{{this.name}}">
+        <span class="category-art"><img src="{{this.icon}}" alt="" width="80" height="80" loading="lazy"></span>
+        <strong>{{this.name}}</strong>
+        <span class="category-action">Explorar {{> icon name="arrow"}}</span>
+      </a>
+    {{else}}
+      <div class="empty-state"><span class="empty-icon">{{> icon name="store"}}</span><h3>Pronto habrá más por descubrir</h3><p>Todavía no hay categorías disponibles. Vuelve a revisar más tarde.</p></div>
+    {{/each}}
+  </div>
+  <p class="search-empty" data-category-empty role="status" hidden>No encontramos esa categoría. Prueba con otro nombre.</p>
+</section>
+<div class="discovery-bottom">
+  <div class="discovery-tip">{{> icon name="heart"}}<div><h3>Tus favoritos, sin dar vueltas.</h3><p>Guarda los comercios que te gustan y vuelve cuando quieras.</p></div><a href="/client/favorites" class="btn btn-outline-secondary">Ver mis favoritos</a></div>
+  <a href="/client/addresses" class="address-tip">{{> icon name="pin"}}<span><strong>¿A dónde lo llevamos?</strong><small>Prepara tus direcciones de entrega.</small></span>{{> icon name="arrow"}}</a>
 </div>
