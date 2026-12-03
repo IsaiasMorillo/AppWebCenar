@@ -17,10 +17,6 @@ const orderItemSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId, ref: "User", required: true},
     commerce: {
         type: mongoose.Schema.Types.ObjectId, ref: "User", required: true},
-    commerceSnapshot: {
-        commerceName: String,
-        logo: String,
-    },
     delivery: {
         type: mongoose.Schema.Types.ObjectId, ref: "User", default: null},
     
