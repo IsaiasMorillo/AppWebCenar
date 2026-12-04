@@ -1,0 +1,16 @@
+<section class="activation-result" aria-labelledby="activation-title">
+  {{#if activated}}
+    <span class="activation-mark">{{> icon name="check"}}</span>
+    <h2 id="activation-title">Tu cuenta ya está activa.</h2>
+    <p>Todo listo. Ya puedes iniciar sesión en AppCenar.</p>
+    <p class="activation-note" role="status">Si esta pestaña no se cierra automáticamente, puedes cerrarla. Tu cuenta quedó activada.</p>
+    <a href="/login" class="btn btn-primary btn-lg">Ir al login {{> icon name="arrow"}}</a>
+    <script src="/js/activation.js" defer></script>
+  {{else}}
+    <span class="activation-mark is-error">{{> icon name="close"}}</span>
+    <h2 id="activation-title">Este enlace no está disponible.</h2>
+    <p>El enlace de activación no es válido o ya fue utilizado.</p>
+    <p class="activation-note">Si ya activaste tu cuenta, puedes iniciar sesión. Si aún no puedes acceder, contacta a un administrador.</p>
+    <a href="/login" class="btn btn-primary btn-lg">Ir al login {{> icon name="arrow"}}</a>
+  {{/if}}
+</section>

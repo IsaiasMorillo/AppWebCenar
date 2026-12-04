@@ -14,6 +14,7 @@ const createAndNotify = async (data) => {
   try {
     await sendActivationEmail(user.email, token);
   } catch (mailError) {
+    console.error("No se pudo enviar la activación:", mailError.code || "SMTP_ERROR", mailError.responseCode || "");
     await User.findByIdAndDelete(user._id);
     throw new ServiceError("No pudimos enviar el correo de activación. Intenta de nuevo.");
   }

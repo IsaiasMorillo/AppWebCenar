@@ -41,9 +41,12 @@ exports.postRegisterCommerce = handle("/register-commerce", async (req, res) => 
 
 exports.getActivate = handle("/login", async (req, res) => {
   const ok = await authService.activate(req.params.token);
-  if (ok) req.flash("success", "Cuenta activada. Ya puedes iniciar sesión.");
-  else req.flash("errors", "El enlace de activación no es válido o ya fue usado");
-  res.redirect("/login");
+  res.set("Cache-Control", "no-store");
+  res.set("Referrer-Policy", "no-referrer");
+  res.status(ok ? 200 : 400).render("auth/activation", {
+    title: ok ? "Cuenta activada" : "Enlace no válido",
+    activated: ok,
+  });
 });
 
 // ---------- Login / logout ----------

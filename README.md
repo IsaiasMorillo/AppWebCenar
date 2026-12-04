@@ -150,6 +150,8 @@ appcenar/
 
 - Identidad visual berenjena y mandarina, con Bricolage Grotesque para títulos y DM Sans para lectura.
 - Navegación por rol, menú móvil, búsqueda local de categorías, contraseñas visibles bajo demanda y vista previa de imágenes.
+- La confirmación de activación intenta cerrar la pestaña. Si el navegador lo impide, conserva el mensaje y el acceso al login; los enlaces inválidos o utilizados muestran un error sin intentar cerrarse.
+- El correo de activación utiliza los colores de AppCenar, estilos en línea y una alternativa de texto, sin depender de imágenes externas.
 - Bootstrap conserva la estructura responsive; estilos e interacciones están en `public/css/styles.css` y `public/js/app.js`, sin dependencias nuevas.
 - Fotografías decorativas de Unsplash, guardadas localmente: [hamburguesa](https://images.unsplash.com/photo-1568901346375-23c9450c58cd) y [bowl](https://images.unsplash.com/photo-1546069901-ba9599a7e63c). No representan productos ni comercios disponibles.
 - Ejecuta las pruebas de interfaz con `node --test tests/frontend.test.js`. Verifican renderizado, navegación por rol, formularios, catálogo e interacciones de búsqueda.
@@ -167,6 +169,18 @@ appcenar/
 - **Horario del comercio**: se muestra, pero no bloquea la creación de pedidos (el documento no lo exige).
 
 ## Problemas comunes
+
+### Probar registro y correo sin usar datos reales
+
+Con `mongod` disponible en PATH:
+
+```bash
+npx cross-env RUN_REGISTRATION_TESTS=1 node --test tests/registration.test.js
+```
+
+La prueba arranca una copia temporal de la aplicación, MongoDB standalone y un SMTP local que captura los mensajes. Verifica registro de cliente, delivery y comercio, activación, login, validaciones y recuperación tras un SMTP que no responde. No envía correos externos ni usa las credenciales o bases configuradas en los archivos `.env`.
+
+El registro espera la respuesta SMTP antes de volver al login. El transporte limita la espera de conexión, DNS y saludo a 10 segundos y la inactividad del socket a 20 segundos; si falla, se muestra el error de activación y se revierte el usuario para poder reintentar. El log identifica el código SMTP sin mostrar credenciales ni tokens. En Railway, comprueba las variables `EMAIL_*` y que SMTP esté habilitado para tu plan; una prueba local no verifica la salida de red del servidor desplegado.
 
 | Problema | Causa y solución |
 |---|---|
