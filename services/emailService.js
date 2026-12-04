@@ -24,7 +24,7 @@ exports.sendActivationEmail = (email, token) => {
     <tr><td align="center" style="padding:36px 16px;">
       <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;">
         <tr><td style="padding:0 8px 24px;">
-          <span style="color:#42245b;font-size:32px;font-weight:700;letter-spacing:-1.5px;">appcenar<span style="color:#a65a00;">.</span></span>
+          <span style="color:#42245b;font-size:32px;font-weight:700;letter-spacing:-1.5px;">Appcenar<span style="color:#a65a00;">.</span></span>
         </td></tr>
         <tr><td style="background-color:#ffffff;border:1px solid #e9e5ed;border-radius:20px;overflow:hidden;">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
