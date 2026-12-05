@@ -61,7 +61,6 @@ app.use((req, res, next) => {
   next();
 });
 
-console.log(typeof authRoutes);
 app.use("/", authRoutes);
 app.use("/admin", adminRoutes);
 app.use("/commerce", commerceRoutes);
